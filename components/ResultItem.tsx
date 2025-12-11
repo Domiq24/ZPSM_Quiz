@@ -1,14 +1,14 @@
 import { View, Text } from 'react-native';
-import { ListItem } from '@rneui/themed';
+import { ListItem,  } from '@rneui/themed';
 
-function ResultItem({nick, points, type, date}) {
+function ResultItem({result}) {
     return (
-        <ListItem style={{margin: 10}}>
-            <ListItem.Content>
-                <Text>{nick}</Text>
-                <Text>{points}/20</Text>
-                <Text>{type}</Text>
-                <Text>{date}</Text>
+        <ListItem style={{marginHorizontal: 10}}>
+            <ListItem.Content style={{flex: 1, flexDirection: 'row'}}>
+                <Text style={{flex: 1}}>{result.nick}</Text>
+                <Text style={{flex: 1}}>{result.score}/{result.total}</Text>
+                <Text style={{flex: 1}}>{result.type}</Text>
+                <Text style={{flex: 1}}>{result.date}</Text>
             </ListItem.Content>
         </ListItem>
     );

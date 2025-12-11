@@ -8,10 +8,8 @@ function HomeScreen({navigation, route}) {
         <ScrollView style={{ flex: 1 }}>
             {route.params.quizzes.map((quiz) => {
                 return <HomeItem
-                    title={quiz.title}
-                    tags={quiz.tags}
-                    description={quiz.description}
                     navigation={navigation}
+                    quiz={quiz}
                 />
             })}
             <View style={{padding: 10, marginTop: 10, alignItems: 'center', justifyContent: 'center'}}>
