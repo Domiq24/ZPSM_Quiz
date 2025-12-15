@@ -19,9 +19,12 @@ function CustomDrawer({navigation, quizzes, init}) {
                 index: 0,
                 routes: [{name: 'Home', props: {quizzes: quizzes}}]
              })} />
-            <DrawerItem label="Results" onPress={() => navigation.navigate('Results')} />
+            <DrawerItem label="Results" onPress={() => navigation.reset({
+                index: 1,
+                routes: [{name: 'Home', props: {quizzes: quizzes}}, {name: 'Results'}]
+            })} />
             {quizzes.map((quiz) => {
-                return <DrawerItem label={quiz.title} onPress={() => navigation.navigate('Test', {type: quiz.type, tasks: quiz.tasks})} />
+                return <DrawerItem label={quiz.name} onPress={() => navigation.navigate('Test', {type: quiz.name, tasks: quiz.tasks})} />
             })}
             <DrawerItem label="Terms & Conditions" onPress={() => navigation.navigate('Terms')}/>
         </DrawerContentScrollView>
@@ -30,157 +33,27 @@ function CustomDrawer({navigation, quizzes, init}) {
 
 function App() {
     const [initialRoute, setInitialRoute] = useState('Terms');
+    const [quizzes, setQuizzes] = useState([]);
 
-    const quizzes = [
-        {
-            title: 'Test #1',
-            tags: ['tag#1', 'tag#2'],
-            type: 'test',
-            description: 'Lorem ipsum dolor sit amet consectetur adipiscing elit. Quisque faucibus ex sapien vitae pellentesque sem placerat. In id cursus mi pretium tellus duis convallis. Tempus leo eu aenean sed diam urna tempor. Pulvinar vivamus fringilla lacus nec metus bibendum egestas. Iaculis massa nisl malesuada lacinia integer nunc posuere. Ut hendrerit semper vel class aptent taciti sociosqu. Ad litora torquent per conubia nostra inceptos himenaeos.',
-            tasks: [
-                {
-                    question: 'Answer B',
-                    answers: [
-                        {
-                            content: 'Answer A',
-                            isCorrect: false
-                        },
-                        {
-                            content: 'Answer B',
-                            isCorrect: true
-                        },
-                        {
-                            content: 'Answer C',
-                            isCorrect: false
-                        },
-                        {
-                            content: 'Answer D',
-                            isCorrect: false
-                        }
-                    ],
-                    duration: 30
-                },
-                {
-                    question: 'Answer B',
-                    answers: [
-                        {
-                            content: 'Answer A',
-                            isCorrect: false
-                        },
-                        {
-                            content: 'Answer B',
-                            isCorrect: true
-                        },
-                        {
-                            content: 'Answer C',
-                            isCorrect: false
-                        },
-                        {
-                            content: 'Answer D',
-                            isCorrect: false
-                        }
-                    ],
-                    duration: 30
-                },
-                {
-                    question: 'Answer B',
-                    answers: [
-                        {
-                            content: 'Answer A',
-                            isCorrect: false
-                        },
-                        {
-                            content: 'Answer B',
-                            isCorrect: true
-                        },
-                        {
-                            content: 'Answer C',
-                            isCorrect: false
-                        },
-                        {
-                            content: 'Answer D',
-                            isCorrect: false
-                        }
-                    ],
-                    duration: 30
-                }
-            ]
-        },
-        {
-            title: 'Test #2',
-            tags: ['tag#3', 'tag#4'],
-            type: 'test',
-            description: 'Lorem ipsum dolor sit amet consectetur adipiscing elit. Quisque faucibus ex sapien vitae pellentesque sem placerat. In id cursus mi pretium tellus duis convallis. Tempus leo eu aenean sed diam urna tempor. Pulvinar vivamus fringilla lacus nec metus bibendum egestas. Iaculis massa nisl malesuada lacinia integer nunc posuere. Ut hendrerit semper vel class aptent taciti sociosqu. Ad litora torquent per conubia nostra inceptos himenaeos.',
-            tasks: [
-                {
-                    question: 'Answer A',
-                    answers: [
-                        {
-                            content: 'Answer A',
-                            isCorrect: true
-                        },
-                        {
-                            content: 'Answer B',
-                            isCorrect: false
-                        },
-                        {
-                            content: 'Answer C',
-                            isCorrect: false
-                        },
-                        {
-                            content: 'Answer D',
-                            isCorrect: false
-                        }
-                    ],
-                    duration: 30
-                },
-                {
-                    question: 'Answer B',
-                    answers: [
-                        {
-                            content: 'Answer A',
-                            isCorrect: false
-                        },
-                        {
-                            content: 'Answer B',
-                            isCorrect: true
-                        },
-                        {
-                            content: 'Answer C',
-                            isCorrect: false
-                        },
-                        {
-                            content: 'Answer D',
-                            isCorrect: false
-                        }
-                    ],
-                    duration: 30
-                },
-                {
-                    question: 'Answer C',
-                    answers: [
-                        {
-                            content: 'Answer A',
-                            isCorrect: false
-                        },
-                        {
-                            content: 'Answer B',
-                            isCorrect: false
-                        },
-                        {
-                            content: 'Answer C',
-                            isCorrect: true
-                        },
-                        {
-                            content: 'Answer D',
-                            isCorrect: false
-                        }
-                    ],
-                    duration: 30
-                }
-            ]
-        }
-    ];
+    const getQuizzes = async () => {
+        const tests = await fetch('https://tgryl.pl/quiz/tests')
+        .then(res => res.json())
+        .then(json => {
+            return json.filter(item => item.name != undefined);
+        })
+        .catch(error => console.log(error))
+
+        const urls = tests.map(test => fetch(`https://tgryl.pl/quiz/test/${test.id}`))
+        Promise.all(urls)
+        .then(responses => Promise.all(responses.map(res => res.json())))
+        .then(data => {
+            tests.map((test, idx) => {
+                return test.tasks = data[idx].tasks;
+            })
+        })
+        .catch(error => console.log(error))
+        .finally(setQuizzes(tests));
+    }
 
     const checkTerms = async () => {
         try {
@@ -194,6 +67,7 @@ function App() {
     };
 
     useEffect(() => {
+        getQuizzes();
         checkTerms();
         hideSplash();
     }, []);

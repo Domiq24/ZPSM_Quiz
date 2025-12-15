@@ -21,39 +21,24 @@ function TestScreen({navigation, route}) {
             setCurrQuestion(currQuestion+1);
             setTimer(tasks[currQuestion+1].duration);
         } else {
-            try {
-                const rawResults = await AsyncStorage.getItem('QUIZ_RESULTS');
-                if (rawResults !== null) {
-                    const results = JSON.parse(rawResults);
-                    results.unshift(
-                        {
-                            nick: 'asdf',
-                            score: correctAnswers + (isCorrect ? 1 : 0),
-                            total: tasks.length,
-                            type: type,
-                            date: new Date().toJSON().slice(0, 10)
-                        }
-                    )
-                    await AsyncStorage.setItem('QUIZ_RESULTS', JSON.stringify(results));
-                } else {
-                    const results = [
-                        {
-                            nick: 'asdf',
-                            score: correctAnswers,
-                            total: tasks.length,
-                            type: type,
-                            date: new Date().toJSON().slice(0, 10)
-                        }
-                    ]
-                    await AsyncStorage.setItem('QUIZ_RESULTS', JSON.stringify(results));
-                }
-                navigation.reset({
-                    index: 0,
-                    routes: [{name: 'Results'}]
-                });
-            } catch (error) {
-                console.log(error);
-            }
+            fetch('https://tgryl.pl/quiz/result', {
+                method: 'POST',
+                headers: {
+                    Accept: 'application/json',
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    nick: 'dp_test',
+                    score: (isCorrect ? correctAnswers+1 : correctAnswers),
+                    total: tasks.length,
+                    type: type
+                })
+            })
+            .catch(error => console.log(error))
+            .finally(navigation.reset({
+                index: 0,
+                routes: [{name: 'Results'}]
+            }))
         }
     }
 
@@ -69,11 +54,11 @@ function TestScreen({navigation, route}) {
         <View>
             <Card>
                 <View>
-                    <Text>Question {currQuestion+1} of {tasks.length}</Text>
-                    <Text>Time: {timer}s</Text>
+                    <Text style={{fontFamily: 'VarelaRound-Regular'}}>Question {currQuestion+1} of {tasks.length}</Text>
+                    <Text style={{fontFamily: 'VarelaRound-Regular'}}>Time: {timer}s</Text>
                 </View>
                 <LinearProgress style={{marginTop: 8}} animation={{duration: 500}} value={(currQuestion+1)/tasks.length} />
-                <Text style={{marginTop: 8}}>{tasks[currQuestion].question}</Text>
+                <Text style={{marginTop: 8, fontFamily: 'Arvo-Regular'}}>{tasks[currQuestion].question}</Text>
                 <View style={{marginTop: 10}}>
                     {tasks[currQuestion].answers.map((answer) => {
                         return <Button buttonStyle={{marginVertical: 5}} onPress={() => checkAnswer(answer.isCorrect)}>{answer.content}</Button>

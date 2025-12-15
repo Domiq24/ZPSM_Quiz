@@ -13,7 +13,7 @@ function HomeScreen({navigation, route}) {
                 />
             })}
             <View style={{padding: 10, marginTop: 10, alignItems: 'center', justifyContent: 'center'}}>
-                <Text>Check your results</Text>
+                <Text style={{margin: 10, fontFamily: 'VarelaRound-Regular'}}>Check your results</Text>
                 <Button onPress={() => navigation.navigate('Results')}>Results</Button>
             </View>
         </ScrollView>

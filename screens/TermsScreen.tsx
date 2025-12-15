@@ -15,12 +15,12 @@ function TermsScreen({navigation}) {
     return (
         <View>
             <Card>
-                <Card.Title h3>Terms & Conditions</Card.Title>
+                <Card.Title h3  style={{fontFamily: 'VarelaRound-Regular'}}>Terms & Conditions</Card.Title>
                 <Card.Divider />
-                <Text style={{marginTop: 10}}>
+                <Text style={{marginBottom: 20, fontFamily: 'Arvo-Regular'}}>
                     Lorem ipsum dolor sit amet consectetur adipiscing elit. Quisque faucibus ex sapien vitae pellentesque sem placerat. In id cursus mi pretium tellus duis convallis. Tempus leo eu aenean sed diam urna tempor. Pulvinar vivamus fringilla lacus nec metus bibendum egestas. Iaculis massa nisl malesuada lacinia integer nunc posuere. Ut hendrerit semper vel class aptent taciti sociosqu. Ad litora torquent per conubia nostra inceptos himenaeos.
                 </Text>
-                <Button style={{marginVertical: 20}} onPress={() => acceptTerms()}>
+                <Button onPress={() => acceptTerms()}>
                     Agree
                 </Button>
             </Card>
