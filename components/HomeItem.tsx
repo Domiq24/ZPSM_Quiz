@@ -1,9 +1,10 @@
 import { TouchableOpacity } from 'react-native';
 import { Text, ListItem } from '@rneui/themed';
+import _ from 'lodash';
 
 function HomeItem({navigation, quiz}) {
     return (
-        <TouchableOpacity style={{margin: 10}} onPress={() => navigation.navigate('Test', {type: quiz.name, tasks: quiz.tasks})} >
+        <TouchableOpacity style={{margin: 10}} onPress={() => navigation.navigate('Test', {type: quiz.name, tasks: _.shuffle(quiz.tasks)})} >
             <ListItem>
                 <ListItem.Content>
                     <ListItem.Title style={{fontSize: 18, fontFamily: 'VarelaRound-Regular'}}>{quiz.name}</ListItem.Title>
